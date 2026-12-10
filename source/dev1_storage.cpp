@@ -78,7 +78,7 @@ class ToxicSet {
 	enum ContainerID {
 		FLOOR_NORMAL,
 		FLOOR_NOUPWARP,
-		JUMP,
+		JUMP_NORMAL,
 		FALL_NORMAL,
 		WALL_NORMAL_FALL_SPECIAL,
 		DUCK_SPECIAL,
@@ -127,8 +127,8 @@ class ToxicSet {
 					tail += extra;
 				}
 				break;
-			case State::JUMP:
-				cid = JUMP;
+			case JUMP:
+				cid = JUMP_NORMAL;
 				vy = rTail % JUMP_VY_COUNT;
 				tail = rTail / JUMP_VY_COUNT * 3 + wc;
 				break;
@@ -172,7 +172,7 @@ class ToxicSet {
 				return floorNormal.count(head, tail);
 			case FLOOR_NOUPWARP:
 				return floorNoupwarp.count(head, tail);
-			case JUMP:
+			case JUMP_NORMAL:
 				return jump[vy].count(head, tail);
 			case FALL_NORMAL:
 				return fallNormal[vy].count(head, tail);
@@ -197,7 +197,7 @@ class ToxicSet {
 				return floorNormal.insert(head, tail);
 			case FLOOR_NOUPWARP:
 				return floorNoupwarp.insert(head, tail);
-			case JUMP:
+			case JUMP_NORMAL:
 				return jump[vy].insert(head, tail);
 			case FALL_NORMAL:
 				return fallNormal[vy].insert(head, tail);
@@ -322,7 +322,7 @@ ull compressState(const playerState &p) {
 			if (wallFall) {
 				b *= 2;
 			} else {
-				b *= FALL_FIRSTTWO_VYS + 10;
+				b *= FALL_VY_COUNT;
 				
 				if (animAccuracy && p.vy < 2) {
 					b += 2 * p.animDir;
@@ -433,8 +433,8 @@ playerState uncompressState(ull c) {
 				p.vy = p.fall_anim_count = temp % 2;
 				temp /= 2;
 			} else {
-				uint temp2 = temp % (FALL_FIRSTTWO_VYS + 10);
-				temp /= FALL_FIRSTTWO_VYS + 10;
+				uint temp2 = temp % FALL_VY_COUNT;
+				temp /= FALL_VY_COUNT;
 				
 				if (animAccuracy && temp2 < FALL_FIRSTTWO_VYS) {
 					p.vy = p.fall_anim_count = temp2 % 2;
@@ -454,8 +454,6 @@ playerState uncompressState(ull c) {
 		case DUCK:
 			if (temp % 22 < 10) {
 				p.vx = temp % 22 - 12;
-			} else if (temp % 22 == 10) {
-				p.vx = 0;
 			} else {
 				p.vx = temp % 22 - 8;
 			}

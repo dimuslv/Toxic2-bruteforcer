@@ -237,23 +237,15 @@ template <class headType, int N> class bitsetMap:
 };
 
 template <typename T> class vQueue {
-	T *arr;
+	T *arr = new T[8];
 	
-	int start;
-	int end;
-	int capacity;
+	int start = 0;
+	int end = 0;
+	int capacity = 8;
 	
 	public:
 	
-	int size;
-	
-	vQueue() {
-		arr = new T[8];
-		capacity = 8;
-		start = 0;
-		end = 0;
-		size = 0;
-	}
+	int size = 0;
 	
 	~vQueue() {
 		delete[] arr;
@@ -277,8 +269,11 @@ template <typename T> class vQueue {
 		
 		T *temp = new T[newCapacity];
 		
-		for (int i = 0, ind = start; i < size; i++, ind = next(ind)) {
-			temp[i] = arr[ind];
+		if (start < end) {
+			memcpy(temp, arr + start, sizeof(T) * size);
+		} else {
+			memcpy(temp, arr + start, sizeof(T) * (capacity - start));
+			memcpy(temp + capacity - start, arr, sizeof(T) * end);
 		}
 		
 		start = 0;
